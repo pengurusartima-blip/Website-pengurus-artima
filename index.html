@@ -1,57 +1,1190 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Website Saya</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>RT.005 / RW.021 Baktijaya — Portal Warga & Dashboard Pengurus</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#060F2B',
+              900: '#0B1D51',
+              800: '#132B73',
+              700: '#1D3C96',
+            },
+            gold: {
+              500: '#EAB308',
+              400: '#FACC15',
+              600: '#CA8A04',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js & SheetJS (XLSX) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .glass-navy {
+      background: linear-gradient(135deg, rgba(11, 29, 81, 0.96) 0%, rgba(19, 43, 115, 0.94) 100%);
+    }
+    /* Print Styles */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #ffffff;
+        color: #000000;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#" class="logo">BrandSaya</a>
-      <nav>
-        <a href="#fitur">Fitur</a>
-        <a href="#kontak">Kontak</a>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm rounded-xl bg-navy-900 text-white px-4 py-3 shadow-2xl border border-gold-500/40 flex items-center gap-3 text-sm">
+    <span class="w-2.5 h-2.5 rounded-full bg-gold-500 shrink-0"></span>
+    <span id="toast-message">Pemberitahuan</span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 glass-navy text-white border-b border-white/10 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#beranda" class="flex items-center gap-3 min-w-0">
+        <img id="navbar-logo" alt="Logo Pengurus RT 005 RW 021" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-gold-500 bg-white shrink-0" />
+        <div class="truncate">
+          <div class="font-display font-bold text-sm sm:text-base tracking-tight text-white truncate">
+            RT.005 / RW.021
+          </div>
+          <div class="text-[11px] sm:text-xs text-gold-400 font-medium truncate">
+            Baktijaya, Sukmajaya • Kota Depok
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-200">
+        <a href="#beranda" class="hover:text-gold-400 transition">Beranda</a>
+        <a href="#pengumuman" class="hover:text-gold-400 transition">Pengumuman</a>
+        <a href="#jadwal" class="hover:text-gold-400 transition">Jadwal</a>
+        <a href="#layanan" class="hover:text-gold-400 transition">Layanan</a>
+        <a href="#pengurus" class="hover:text-gold-400 transition">Pengurus</a>
+        <a href="#keuangan-section" class="hover:text-gold-400 transition flex items-center gap-1.5">
+          <span>Keuangan</span>
+          <span id="nav-lock-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-300 border border-gold-500/30">Terkunci</span>
+        </a>
       </nav>
+
+      <!-- Auth Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="auth-session-pill" class="hidden sm:flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-3 py-1.5 text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="session-user-label" class="font-medium text-white">Pengurus</span>
+        </div>
+        <button id="btn-open-login" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-semibold text-xs sm:text-sm transition shadow-md cursor-pointer">
+          Login Pengurus
+        </button>
+        <button id="btn-logout" onclick="logoutPengurus()" class="hidden px-3.5 py-2 rounded-xl bg-white/10 hover:bg-rose-600 text-white font-semibold text-xs sm:text-sm border border-white/20 transition cursor-pointer">
+          Keluar
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="container">
-        <h1>Website Siap Publish ke GitHub</h1>
-        <p>Starter ringan tanpa build step yang bisa langsung di-hosting lewat GitHub Pages.</p>
-        <button id="btn-sapa" type="button">Coba Interaksi</button>
-        <p id="pesan-sapa" class="pesan" aria-live="polite"></p>
+  <!-- Main Content -->
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section id="beranda" class="relative overflow-hidden glass-navy text-white pt-12 pb-16 sm:pt-16 sm:pb-24 no-print">
+      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gold-500/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-gold-500/40 text-gold-300 text-xs sm:text-sm font-medium">
+              <img id="hero-badge-logo" alt="Logo RT 005" class="w-5 h-5 rounded-full object-cover bg-white" />
+              <span>Portal Resmi Warga &amp; Tata Kelola Pengurus</span>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+              Guyub, Tertib, &amp; Transparan di <span class="text-gold-400">RT.005 / RW.021</span>
+            </h1>
+
+            <p class="text-slate-200 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Pusat informasi warga Kelurahan Baktijaya, Kecamatan Sukmajaya, Kota Depok. Akses pengumuman, jadwal kegiatan, layanan administrasi, serta dashboard keuangan eksklusif khusus pengurus terverifikasi.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+              <a href="#layanan" class="px-5 py-3 rounded-xl bg-white text-navy-900 hover:bg-slate-100 font-semibold text-sm transition shadow-lg">
+                Layanan Administrasi
+              </a>
+              <a href="#keuangan-section" class="px-5 py-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 text-gold-300 border border-gold-500/50 font-semibold text-sm transition">
+                Portal Keuangan Pengurus
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Emblem Card -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-sm rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 text-center shadow-2xl">
+              <div class="relative mx-auto w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1.5 bg-gradient-to-tr from-gold-600 via-gold-400 to-yellow-200 shadow-xl">
+                <img id="hero-main-logo" alt="Logo Khusus Pengurus RT 005 RW 021" class="w-full h-full rounded-full object-cover bg-white" />
+              </div>
+              <h2 class="mt-5 font-display font-bold text-xl text-white">Pengurus RT.005 / RW.021</h2>
+              <p class="text-xs sm:text-sm text-gold-300 mt-1">Baktijaya • Sukmajaya • Kota Depok</p>
+
+              <div class="mt-6 grid grid-cols-3 gap-2 text-center border-t border-white/15 pt-5">
+                <div>
+                  <div class="font-display font-bold text-lg text-white">120+</div>
+                  <div class="text-[11px] text-slate-300">Kepala Keluarga</div>
+                </div>
+                <div>
+                  <div class="font-display font-bold text-lg text-gold-400">3 Buku</div>
+                  <div class="text-[11px] text-slate-300">Kas Terkelola</div>
+                </div>
+                <div>
+                  <div class="font-display font-bold text-lg text-emerald-400">24/7</div>
+                  <div class="text-[11px] text-slate-300">Layanan Info</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="fitur" class="section">
-      <div class="container grid">
-        <article class="card">
-          <h2>Cepat & Ringan</h2>
-          <p>HTML, CSS, dan JavaScript murni tanpa dependensi berat.</p>
+    <!-- Pengumuman Warga -->
+    <section id="pengumuman" class="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Informasi Publik</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">Pengumuman Warga</h2>
+        </div>
+        <span class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200">
+          Diperbarui oleh Pengurus RT.005
+        </span>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+            <span class="px-2.5 py-1 rounded-full bg-navy-900/5 text-navy-900 font-semibold">Kebersihan</span>
+            <span>Update Rutin</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Jadwal Pengangkutan Sampah &amp; Iuran</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Pengangkutan sampah rumah tangga berjalan terjadwal. Pembayaran iuran kebersihan &amp; kas warga dikoordinasikan langsung melalui koordinator blok dan bendahara.
+          </p>
         </article>
-        <article class="card">
-          <h2>Responsif</h2>
-          <p>Tata letak menyesuaikan layar desktop maupun ponsel.</p>
+
+        <article class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+            <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-600 font-semibold">Kesehatan</span>
+            <span>Bulanan</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Posyandu Balita &amp; Lansia RW.021</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Layanan timbang berat badan, imunisasi dasar, dan pemeriksaan tekanan darah lansia terbuka untuk seluruh warga dengan membawa KIA/KTP.
+          </p>
         </article>
-        <article class="card">
-          <h2>CI/CD Otomatis</h2>
-          <p>Setiap push ke branch <code>main</code> dapat memicu deploy.</p>
+
+        <article class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 font-semibold">Keamanan</span>
+            <span>Privasi Data</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Perlindungan Buku Kas &amp; Rincian Iuran</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Demi keamanan dan privasi, rincian Kas RT, Kas Kebersihan/Sampah, dan Kas Indomaret tidak ditampilkan di halaman publik dan hanya dapat diakses pengurus terautentikasi.
+          </p>
         </article>
       </div>
     </section>
 
-    <section id="kontak" class="section muted">
-      <div class="container">
-        <h2>Kontak</h2>
-        <p>Email: halo@contoh.id</p>
+    <!-- Jadwal Kegiatan -->
+    <section id="jadwal" class="py-14 sm:py-16 bg-white border-y border-slate-200/80 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Agenda Lingkungan</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">Jadwal Kegiatan Warga</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70">
+            <div class="text-xs font-bold text-navy-900 uppercase">Minggu ke-1 &amp; ke-3</div>
+            <div class="font-display font-bold text-base text-slate-900 mt-1">Kerja Bakti Lingkungan</div>
+            <p class="text-xs text-slate-600 mt-1.5">07.00 WIB • Pembersihan saluran air &amp; taman RT.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70">
+            <div class="text-xs font-bold text-navy-900 uppercase">Rabu Pekan ke-2</div>
+            <div class="font-display font-bold text-base text-slate-900 mt-1">Posyandu Balita &amp; Lansia</div>
+            <p class="text-xs text-slate-600 mt-1.5">08.30 WIB • Balai warga / Pos RW.021.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70">
+            <div class="text-xs font-bold text-navy-900 uppercase">Awal Bulan</div>
+            <div class="font-display font-bold text-base text-slate-900 mt-1">Rekap Iuran &amp; Kebersihan</div>
+            <p class="text-xs text-slate-600 mt-1.5">Koordinasi koordinator blok &amp; petugas sampah.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70">
+            <div class="text-xs font-bold text-navy-900 uppercase">Setiap Malam</div>
+            <div class="font-display font-bold text-base text-slate-900 mt-1">Ronda &amp; Keamanan</div>
+            <p class="text-xs text-slate-600 mt-1.5">22.00 – 04.00 WIB • Pemantauan pos lingkungan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layanan Administrasi -->
+    <section id="layanan" class="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 no-print">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Pelayanan Warga</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">Layanan Administrasi RT</h2>
+        </div>
+        <p class="text-sm text-slate-600">Pengajuan surat pengantar diproses oleh Sekretaris &amp; Ketua RT.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5 grid sm:grid-cols-2 lg:grid-cols-1 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold shrink-0">01</div>
+            <div>
+              <h3 class="font-display font-bold text-navy-900">Surat Pengantar Domisili &amp; KK</h3>
+              <p class="text-xs text-slate-600 mt-1">Siapkan fotokopi KTP/KK dan keterangan keperluan.</p>
+            </div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold shrink-0">02</div>
+            <div>
+              <h3 class="font-display font-bold text-navy-900">SKCK / Nikah / Keterangan Usaha</h3>
+              <p class="text-xs text-slate-600 mt-1">Verifikasi data warga oleh pengurus sebelum tanda tangan.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="letter-request-form" onsubmit="handleLetterRequest(event)" class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-lg text-navy-900">Formulir Permohonan Surat Pengantar</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+              <input type="text" id="req-nama" required placeholder="Contoh: Budi Santoso" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. Rumah / Blok</label>
+              <input type="text" id="req-blok" required placeholder="Contoh: Blok C No. 12" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp</label>
+              <input type="tel" id="req-wa" required placeholder="0812-xxxx-xxxx" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Surat</label>
+              <select id="req-jenis" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900 bg-white">
+                <option>Surat Pengantar Domisili</option>
+                <option>Pengantar Pembuatan SKCK</option>
+                <option>Pengantar Administrasi Kependudukan</option>
+                <option>Surat Keterangan Usaha</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Keperluan Singkat</label>
+            <textarea id="req-keperluan" rows="2" required placeholder="Tuliskan keperluan pengajuan surat..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900"></textarea>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition cursor-pointer">
+            Kirim Permohonan Surat
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Struktur Pengurus -->
+    <section id="pengurus" class="py-14 sm:py-16 bg-white border-y border-slate-200/80 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Kepengurusan</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">Struktur Pengurus RT.005 / RW.021</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-6">
+          <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/70">
+            <div class="text-xs font-bold text-gold-600 uppercase tracking-wider">Ketua RT.005</div>
+            <div class="font-display font-bold text-xl text-navy-900 mt-1">Iwan Dermawan</div>
+            <p class="text-xs text-slate-600 mt-2">Koordinasi umum, kebijakan lingkungan, dan pengesahan laporan warga.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/70">
+            <div class="text-xs font-bold text-gold-600 uppercase tracking-wider">Bendahara</div>
+            <div class="font-display font-bold text-xl text-navy-900 mt-1">Sufyan</div>
+            <p class="text-xs text-slate-600 mt-2">Pengelolaan Kas RT, Kas Kebersihan/Sampah, Kas Indomaret, &amp; rekap laporan.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/70">
+            <div class="text-xs font-bold text-gold-600 uppercase tracking-wider">Sekretaris</div>
+            <div class="font-display font-bold text-xl text-navy-900 mt-1">Sekretaris RT.005</div>
+            <p class="text-xs text-slate-600 mt-2">Administrasi kependudukan, arsip surat menyurat, dan dokumentasi rapat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keuangan Section: Locked for Public, Unlocked for Authenticated Pengurus -->
+    <section id="keuangan-section" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Locked Public View -->
+      <div id="locked-finance-view" class="rounded-3xl glass-navy text-white p-8 sm:p-12 border border-gold-500/30 shadow-2xl no-print">
+        <div class="max-w-3xl mx-auto text-center space-y-5">
+          <div class="w-16 h-16 rounded-2xl bg-gold-500/15 border border-gold-500/40 text-gold-400 flex items-center justify-center mx-auto">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-gold-300 text-xs font-semibold">
+            Akses Terbatas • Khusus Pengurus
+          </div>
+
+          <h2 class="font-display text-2xl sm:text-4xl font-bold">
+            Data Iuran Warga, Kas Indomaret &amp; Sampah Dikunci
+          </h2>
+
+          <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+            Sesuai kebijakan privasi pengurus RT.005 / RW.021 Baktijaya, rincian transaksi <strong>Kas RT Semester 1 (Iuran Warga)</strong>, <strong>Kas Kebersihan (Sampah)</strong>, dan <strong>Kas Indomaret</strong> tidak ditampilkan kepada publik. Silakan login menggunakan akun pengurus untuk membuka dashboard keuangan, import Excel, dan mengunduh laporan bulanan maupun tahunan.
+          </p>
+
+          <div class="pt-2">
+            <button onclick="openLoginModal()" class="px-6 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm sm:text-base transition shadow-lg cursor-pointer">
+              Masuk ke Dashboard Pengurus
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlocked Admin Dashboard -->
+      <div id="admin-finance-dashboard" class="hidden space-y-8">
+        <!-- Header & Toolbar -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm no-print">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <img id="dashboard-logo" alt="Logo Pengurus" class="w-14 h-14 rounded-full object-cover border-2 border-gold-500 bg-white shrink-0" />
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Terautentikasi</span>
+                  <span id="dashboard-role-badge" class="text-xs text-slate-500 font-medium">Pengurus RT.005</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">
+                  Dashboard Keuangan Pengurus
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500">
+                  Sumber data: <code class="bg-slate-100 px-1.5 py-0.5 rounded">Laporan_RT005_021_3 Oktober.xlsx</code> &amp; penyimpanan lokal browser.
+                </p>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-xs sm:text-sm transition cursor-pointer flex items-center gap-2">
+                <span>Ganti Logo Pengurus</span>
+                <input type="file" id="logo-upload-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+              </label>
+
+              <label class="px-3.5 py-2.5 rounded-xl bg-navy-900/10 hover:bg-navy-900/15 text-navy-900 font-semibold text-xs sm:text-sm transition cursor-pointer flex items-center gap-2">
+                <span>Import .XLSX / .CSV</span>
+                <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)" />
+              </label>
+
+              <button onclick="openTxModal()" class="px-3.5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                + Tambah Transaksi
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Cashbook Tabs -->
+          <div class="mt-6 pt-6 border-t border-slate-200 flex flex-wrap gap-2" id="cashbook-tabs">
+            <button data-book="kas_rt" onclick="switchCashbook('kas_rt')" class="cashbook-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-navy-900 text-white">
+              Kas RT Semester 1 (Iuran Warga)
+            </button>
+            <button data-book="kebersihan" onclick="switchCashbook('kebersihan')" class="cashbook-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Kas Kebersihan (Sampah)
+            </button>
+            <button data-book="indomaret" onclick="switchCashbook('indomaret')" class="cashbook-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Kas Indomaret
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Saldo Awal Buku</div>
+            <div id="kpi-opening" class="font-display text-2xl font-bold text-navy-900 mt-1.5">Rp 0</div>
+            <div id="kpi-start-period" class="text-xs text-slate-400 mt-1">Mulai -</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-emerald-700 uppercase">Total Pemasukan</div>
+            <div id="kpi-income" class="font-display text-2xl font-bold text-emerald-600 mt-1.5">Rp 0</div>
+            <div class="text-xs text-slate-400 mt-1">Sesuai filter aktif</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-rose-700 uppercase">Total Pengeluaran</div>
+            <div id="kpi-expense" class="font-display text-2xl font-bold text-rose-600 mt-1.5">Rp 0</div>
+            <div class="text-xs text-slate-400 mt-1">Sesuai filter aktif</div>
+          </div>
+          <div class="bg-navy-900 text-white rounded-2xl p-5 border border-gold-500/40 shadow-sm">
+            <div class="text-xs font-semibold text-gold-300 uppercase">Saldo Akhir</div>
+            <div id="kpi-closing" class="font-display text-2xl font-bold text-white mt-1.5">Rp 0</div>
+            <div class="text-xs text-slate-300 mt-1">Saldo Awal + Masuk − Keluar</div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid lg:grid-cols-12 gap-6 no-print">
+          <div class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-display font-bold text-base text-navy-900 mb-4">Tren Pemasukan &amp; Pengeluaran Bulanan (2026)</h3>
+            <div class="h-64">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-display font-bold text-base text-navy-900 mb-4">Komposisi Arus Kas</h3>
+            <div class="h-64 flex items-center justify-center">
+              <canvas id="compositionChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export & Print Controls -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Filter Bulan</label>
+              <select id="filter-month" onchange="renderDashboard()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="ALL">Semua Bulan (2026)</option>
+                <option value="2026-02">Februari 2026</option>
+                <option value="2026-03">Maret 2026</option>
+                <option value="2026-04">April 2026</option>
+                <option value="2026-05">Mei 2026</option>
+                <option value="2026-06">Juni 2026</option>
+                <option value="2026-07">Juli 2026</option>
+                <option value="2026-08">Agustus 2026</option>
+                <option value="2026-09">September 2026</option>
+                <option value="2026-10">Oktober 2026</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pencarian Uraian</label>
+              <input type="text" id="filter-search" oninput="renderDashboard()" placeholder="Cari iuran, honor, dll..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm w-56" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportMonthlyCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+              Unduh CSV Bulanan / Filter
+            </button>
+            <button onclick="exportYearlyCSV()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+              Unduh Rekap Tahunan (.CSV)
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+              Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Printable Report Area (Kop Resmi + Table + Signatures) -->
+        <div id="print-area" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <!-- Kop Laporan -->
+          <div class="flex items-center justify-between gap-4 border-b-4 border-double border-navy-900 pb-4">
+            <div class="flex items-center gap-4">
+              <img id="print-logo" alt="Kop Logo RT 005" class="w-16 h-16 rounded-full object-cover border border-slate-300 bg-white shrink-0" />
+              <div>
+                <div class="font-display font-extrabold text-lg sm:text-xl text-navy-900 uppercase tracking-tight">
+                  Pengurus Rukun Tetangga 005 / RW 021
+                </div>
+                <div class="text-xs sm:text-sm text-slate-600">
+                  Kelurahan Baktijaya, Kecamatan Sukmajaya, Kota Depok — Jawa Barat
+                </div>
+                <div id="print-book-title" class="text-xs font-bold text-gold-600 mt-1 uppercase">
+                  Laporan Kas RT Semester 1 (Iuran Warga)
+                </div>
+              </div>
+            </div>
+            <div class="text-right text-xs text-slate-500 hidden sm:block">
+              <div>Periode: <span id="print-period-label" class="font-semibold text-slate-800">Semua Bulan (2026)</span></div>
+              <div>Dicetak: <span id="print-date-label"></span></div>
+            </div>
+          </div>
+
+          <!-- Transactions Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-navy-900 border-b border-slate-200">
+                  <th class="py-3 px-3.5 font-semibold">Tanggal</th>
+                  <th class="py-3 px-3.5 font-semibold">Uraian Transaksi</th>
+                  <th class="py-3 px-3.5 font-semibold">Jenis</th>
+                  <th class="py-3 px-3.5 font-semibold text-right">Pemasukan</th>
+                  <th class="py-3 px-3.5 font-semibold text-right">Pengeluaran</th>
+                  <th class="py-3 px-3.5 font-semibold text-center no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Signature Block -->
+          <div class="grid grid-cols-3 gap-4 pt-8 text-center text-xs sm:text-sm">
+            <div>
+              <div class="text-slate-600">Mengetahui,</div>
+              <div class="font-semibold text-navy-900">Ketua RT.005</div>
+              <div class="h-16"></div>
+              <div class="font-bold underline text-navy-900">Iwan Dermawan</div>
+            </div>
+            <div>
+              <div class="text-slate-600">Diperiksa,</div>
+              <div class="font-semibold text-navy-900">Sekretaris</div>
+              <div class="h-16"></div>
+              <div class="font-bold underline text-navy-900">Sekretaris RT.005</div>
+            </div>
+            <div>
+              <div class="text-slate-600">Disusun oleh,</div>
+              <div class="font-semibold text-navy-900">Bendahara</div>
+              <div class="h-16"></div>
+              <div class="font-bold underline text-navy-900">Sufyan</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <!-- Footer -->
+  <footer class="bg-navy-950 text-slate-300 py-8 border-t border-white/10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-3">
+        <img id="footer-logo" alt="Logo RT 005" class="w-8 h-8 rounded-full object-cover bg-white" />
+        <span>© 2026 Pengurus RT.005 / RW.021 Baktijaya, Sukmajaya, Kota Depok.</span>
+      </div>
+      <div class="text-slate-400">
+        Catatan Keamanan: Login demo ini berjalan di sisi klien; untuk produksi gunakan autentikasi server/backend (Firebase Auth / Node.js / PHP).
+      </div>
+    </div>
+  </footer>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img id="modal-logo" alt="Logo Pengurus" class="w-12 h-12 rounded-full object-cover border-2 border-gold-500 bg-white" />
+          <div>
+            <h3 class="font-display font-bold text-lg text-navy-900">Login Pengurus</h3>
+            <p class="text-xs text-slate-500">RT.005 / RW.021 Baktijaya</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">×</button>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Pengurus</label>
+          <input type="email" id="login-email" required placeholder="ketua@rt005.id" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm transition cursor-pointer">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs space-y-2">
+        <div class="font-bold text-navy-900">Akun Demo Pengurus:</div>
+        <div class="flex items-center justify-between gap-2">
+          <span>Ketua: <code>ketua@rt005.id</code> / <code>rt005jaya</code></span>
+          <button type="button" onclick="fillDemo('ketua@rt005.id','rt005jaya')" class="text-navy-900 font-semibold underline cursor-pointer">Isi</button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span>Bendahara: <code>bendahara@rt005.id</code> / <code>kas005</code></span>
+          <button type="button" onclick="fillDemo('bendahara@rt005.id','kas005')" class="text-navy-900 font-semibold underline cursor-pointer">Isi</button>
+        </div>
+        <p class="text-[11px] text-amber-700 pt-1">
+          Keamanan produksi: autentikasi lokal ini hanya untuk demonstrasi. Gunakan Firebase Auth, Node.js, atau PHP di server produksi.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Add/Edit Modal -->
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="tx-modal-title" class="font-display font-bold text-lg text-navy-900">Tambah Transaksi</h3>
+        <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">×</button>
+      </div>
+      <form onsubmit="handleTxSubmit(event)" class="space-y-3.5">
+        <input type="hidden" id="tx-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+          <input type="date" id="tx-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Uraian Transaksi</label>
+          <input type="text" id="tx-desc" required placeholder="Contoh: Iuran Warga Blok A" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis</label>
+            <select id="tx-type" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="income">Pemasukan</option>
+              <option value="expense">Pengeluaran</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+            <input type="number" id="tx-amount" required min="0" step="1000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTxModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold cursor-pointer">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. LOGO SVG FALLBACK & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const DEFAULT_LOGO_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="114" fill="#EAB308" stroke="#0B1D51" stroke-width="6"/>
+        <circle cx="120" cy="120" r="88" fill="#0B1D51"/>
+        <text x="120" y="136" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="56">005</text>
+        <text x="120" y="42" text-anchor="middle" fill="#0B1D51" font-family="Arial, sans-serif" font-weight="800" font-size="15">RT.005 • RW.021</text>
+        <text x="120" y="212" text-anchor="middle" fill="#0B1D51" font-family="Arial, sans-serif" font-weight="800" font-size="14">BAKTIJAYA DEPOK</text>
+      </svg>
+    `)}`;
+
+    const STORAGE_KEYS = {
+      LOGO: 'rt005_logo_v1',
+      SESSION: 'rt005_session_v1',
+      DATA: 'rt005_cashbooks_v1'
+    };
+
+    const DEMO_ACCOUNTS = [
+      { email: 'ketua@rt005.id', pass: 'rt005jaya', name: 'Iwan Dermawan (Ketua RT.005)' },
+      { email: 'bendahara@rt005.id', pass: 'kas005', name: 'Sufyan (Bendahara)' }
+    ];
+
+    // Seed data konsisten dengan Laporan_RT005_021_3 Oktober.xlsx
+    const INITIAL_BOOKS = {
+      kas_rt: {
+        key: 'kas_rt',
+        title: 'Laporan Kas RT Semester 1 (Iuran Warga)',
+        openingBalance: 1950000,
+        startPeriod: 'Februari 2026',
+        transactions: [
+          { id: 'rt-1', date: '2026-02-15', desc: 'Iuran Warga (Saldo Awal Semester 1)', type: 'income', amount: 1300000 },
+          { id: 'rt-2', date: '2026-03-10', desc: 'Iuran Posyandu Warga', type: 'income', amount: 60000 },
+          { id: 'rt-3', date: '2026-04-05', desc: 'Arisan RW.021', type: 'income', amount: 65000 },
+          { id: 'rt-4', date: '2026-05-20', desc: 'Konsumsi Rapat & Administrasi RT', type: 'expense', amount: 350000 },
+          { id: 'rt-5', date: '2026-07-12', desc: 'Perbaikan Lampu Jalan & Pos', type: 'expense', amount: 425000 }
+        ]
+      },
+      kebersihan: {
+        key: 'kebersihan',
+        title: 'Laporan Kas Kebersihan (Sampah)',
+        openingBalance: 1950000,
+        startPeriod: 'Februari 2026',
+        transactions: [
+          { id: 'kb-1', date: '2026-02-18', desc: 'Iuran Sampah Warga', type: 'income', amount: 1960000 },
+          { id: 'kb-2', date: '2026-03-01', desc: 'Honor Petugas Kebersihan / Sampah', type: 'expense', amount: 1400000 },
+          { id: 'kb-3', date: '2026-04-01', desc: 'Honor Petugas Kebersihan / Sampah', type: 'expense', amount: 1400000 },
+          { id: 'kb-4', date: '2026-05-15', desc: 'Iuran Sampah Warga', type: 'income', amount: 1850000 },
+          { id: 'kb-5', date: '2026-06-01', desc: 'Honor Petugas Kebersihan / Sampah', type: 'expense', amount: 1400000 }
+        ]
+      },
+      indomaret: {
+        key: 'indomaret',
+        title: 'Laporan Kas Indomaret',
+        openingBalance: 0,
+        startPeriod: 'Mei 2026',
+        transactions: [
+          { id: 'im-1', date: '2026-05-10', desc: 'Kas Indomaret (Kontribusi Lingkungan)', type: 'income', amount: 225000 },
+          { id: 'im-2', date: '2026-07-10', desc: 'Kas Indomaret (Kontribusi Lingkungan)', type: 'income', amount: 225000 },
+          { id: 'im-3', date: '2026-09-10', desc: 'Kas Indomaret (Kontribusi Lingkungan)', type: 'income', amount: 225000 }
+        ]
+      }
+    };
+
+    let state = {
+      activeBook: 'kas_rt',
+      session: null,
+      books: null,
+      logo: DEFAULT_LOGO_SVG
+    };
+
+    let trendChartInstance = null;
+    let compositionChartInstance = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    function formatIDR(num) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+      }).format(num || 0);
+    }
+
+    function loadState() {
+      try {
+        const savedLogo = localStorage.getItem(STORAGE_KEYS.LOGO);
+        if (savedLogo) state.logo = savedLogo;
+
+        const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (savedSession) state.session = JSON.parse(savedSession);
+
+        const savedBooks = localStorage.getItem(STORAGE_KEYS.DATA);
+        state.books = savedBooks ? JSON.parse(savedBooks) : structuredClone(INITIAL_BOOKS);
+      } catch (err) {
+        state.books = structuredClone(INITIAL_BOOKS);
+      }
+    }
+
+    function saveBooks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(state.books));
+      } catch (err) {
+        showToast('Gagal menyimpan data ke localStorage.');
+      }
+    }
+
+    function applyLogos() {
+      const ids = [
+        'navbar-logo', 'hero-badge-logo', 'hero-main-logo',
+        'dashboard-logo', 'print-logo', 'footer-logo', 'modal-logo'
+      ];
+      ids.forEach(id => {
+        const img = document.getElementById(id);
+        if (img) {
+          img.src = state.logo;
+          img.onerror = () => { img.src = DEFAULT_LOGO_SVG; };
+        }
+      });
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.logo = reader.result;
+        localStorage.setItem(STORAGE_KEYS.LOGO, state.logo);
+        applyLogos();
+        showToast('Logo pengurus berhasil diperbarui.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 2. AUTHENTICATION & PRIVACY ENFORCEMENT
+    // =========================================================================
+    function openLoginModal() {
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    function fillDemo(email, pass) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = pass;
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+      const account = DEMO_ACCOUNTS.find(a => a.email === email && a.pass === pass);
+
+      if (!account) {
+        showToast('Email atau kata sandi pengurus tidak valid.');
+        return;
+      }
+
+      state.session = { email: account.email, name: account.name, at: Date.now() };
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.session));
+      closeLoginModal();
+      syncAuthUI();
+      renderDashboard();
+      showToast(`Selamat datang, ${account.name}`);
+    }
+
+    function logoutPengurus() {
+      state.session = null;
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      syncAuthUI();
+      showToast('Sesi pengurus telah ditutup. Data keuangan kembali dikunci.');
+    }
+
+    function syncAuthUI() {
+      const isLoggedIn = Boolean(state.session);
+      document.getElementById('locked-finance-view').classList.toggle('hidden', isLoggedIn);
+      document.getElementById('admin-finance-dashboard').classList.toggle('hidden', !isLoggedIn);
+      document.getElementById('btn-open-login').classList.toggle('hidden', isLoggedIn);
+      document.getElementById('btn-logout').classList.toggle('hidden', !isLoggedIn);
+      document.getElementById('auth-session-pill').classList.toggle('hidden', !isLoggedIn);
+
+      const badge = document.getElementById('nav-lock-badge');
+      if (isLoggedIn) {
+        badge.textContent = 'Terbuka';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        document.getElementById('session-user-label').textContent = state.session.name;
+        document.getElementById('dashboard-role-badge').textContent = state.session.name;
+      } else {
+        badge.textContent = 'Terkunci';
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-300 border border-gold-500/30';
+      }
+    }
+
+    // =========================================================================
+    // 3. DASHBOARD, CHARTS & TRANSACTIONS CRUD
+    // =========================================================================
+    function switchCashbook(bookKey) {
+      state.activeBook = bookKey;
+      document.querySelectorAll('.cashbook-tab').forEach(btn => {
+        const active = btn.dataset.book === bookKey;
+        btn.className = active
+          ? 'cashbook-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-navy-900 text-white'
+          : 'cashbook-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderDashboard();
+    }
+
+    function getFilteredTransactions() {
+      const book = state.books[state.activeBook];
+      const monthFilter = document.getElementById('filter-month').value;
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      return (book.transactions || []).filter(tx => {
+        const matchMonth = monthFilter === 'ALL' || tx.date.startsWith(monthFilter);
+        const matchSearch = !search || tx.desc.toLowerCase().includes(search);
+        return matchMonth && matchSearch;
+      }).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderDashboard() {
+      if (!state.session) return;
+      const book = state.books[state.activeBook];
+      const monthFilter = document.getElementById('filter-month').value;
+      const filtered = getFilteredTransactions();
+
+      const income = filtered.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const expense = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const closing = Number(book.openingBalance || 0) + income - expense;
+
+      document.getElementById('kpi-opening').textContent = formatIDR(book.openingBalance);
+      document.getElementById('kpi-start-period').textContent = `Mulai ${book.startPeriod}`;
+      document.getElementById('kpi-income').textContent = formatIDR(income);
+      document.getElementById('kpi-expense').textContent = formatIDR(expense);
+      document.getElementById('kpi-closing').textContent = formatIDR(closing);
+
+      document.getElementById('print-book-title').textContent = book.title;
+      document.getElementById('print-period-label').textContent =
+        monthFilter === 'ALL' ? 'Semua Bulan (2026)' : monthFilter;
+      document.getElementById('print-date-label').textContent =
+        new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const tbody = document.getElementById('tx-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada transaksi pada filter ini.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(tx => `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-3.5 whitespace-nowrap text-slate-600">${tx.date}</td>
+            <td class="py-3 px-3.5 font-medium text-slate-900">${escapeHTML(tx.desc)}</td>
+            <td class="py-3 px-3.5">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${tx.type === 'income' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${tx.type === 'income' ? 'Masuk' : 'Keluar'}
+              </span>
+            </td>
+            <td class="py-3 px-3.5 text-right font-semibold text-emerald-700">${tx.type === 'income' ? formatIDR(tx.amount) : '-'}</td>
+            <td class="py-3 px-3.5 text-right font-semibold text-rose-700">${tx.type === 'expense' ? formatIDR(tx.amount) : '-'}</td>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap no-print">
+              <button onclick="openTxModal('${tx.id}')" class="text-xs font-semibold text-navy-900 hover:underline mr-2 cursor-pointer">Edit</button>
+              <button onclick="deleteTx('${tx.id}')" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      renderCharts(book, income, expense);
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderCharts(book, income, expense) {
+      const months = ['2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10'];
+      const labels = ['Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt'];
+
+      const incSeries = months.map(m =>
+        book.transactions.filter(t => t.date.startsWith(m) && t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+      const expSeries = months.map(m =>
+        book.transactions.filter(t => t.date.startsWith(m) && t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(document.getElementById('trendChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Pemasukan', data: incSeries, backgroundColor: '#0B1D51', borderRadius: 6 },
+            { label: 'Pengeluaran', data: expSeries, backgroundColor: '#EAB308', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } }
+        }
+      });
+
+      if (compositionChartInstance) compositionChartInstance.destroy();
+      compositionChartInstance = new Chart(document.getElementById('compositionChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Pemasukan', 'Pengeluaran'],
+          datasets: [{
+            data: [income, expense],
+            backgroundColor: ['#059669', '#E11D48'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    function openTxModal(txId = null) {
+      const book = state.books[state.activeBook];
+      const modal = document.getElementById('tx-modal');
+      if (txId) {
+        const tx = book.transactions.find(t => t.id === txId);
+        if (!tx) return;
+        document.getElementById('tx-modal-title').textContent = 'Edit Transaksi';
+        document.getElementById('tx-id').value = tx.id;
+        document.getElementById('tx-date').value = tx.date;
+        document.getElementById('tx-desc').value = tx.desc;
+        document.getElementById('tx-type').value = tx.type;
+        document.getElementById('tx-amount').value = tx.amount;
+      } else {
+        document.getElementById('tx-modal-title').textContent = 'Tambah Transaksi';
+        document.getElementById('tx-id').value = '';
+        document.getElementById('tx-date').value = '2026-10-03';
+        document.getElementById('tx-desc').value = '';
+        document.getElementById('tx-type').value = 'income';
+        document.getElementById('tx-amount').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeTxModal() {
+      document.getElementById('tx-modal').classList.add('hidden');
+    }
+
+    function handleTxSubmit(e) {
+      e.preventDefault();
+      const book = state.books[state.activeBook];
+      const id = document.getElementById('tx-id').value;
+      const entry = {
+        id: id || `tx-${Date.now()}`,
+        date: document.getElementById('tx-date').value,
+        desc: document.getElementById('tx-desc').value.trim(),
+        type: document.getElementById('tx-type').value,
+        amount: Number(document.getElementById('tx-amount').value || 0)
+      };
+
+      if (id) {
+        book.transactions = book.transactions.map(t => t.id === id ? entry : t);
+        showToast('Transaksi berhasil diperbarui.');
+      } else {
+        book.transactions.push(entry);
+        showToast('Transaksi baru ditambahkan.');
+      }
+
+      saveBooks();
+      closeTxModal();
+      renderDashboard();
+    }
+
+    function deleteTx(txId) {
+      const book = state.books[state.activeBook];
+      book.transactions = book.transactions.filter(t => t.id !== txId);
+      saveBooks();
+      renderDashboard();
+      showToast('Transaksi dihapus.');
+    }
+
+    // =========================================================================
+    // 4. EXCEL (.XLSX / .CSV) IMPORT & EXPORT (UTF-8 BOM)
+    // =========================================================================
+    function handleExcelImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          let importedCount = 0;
+          const targetBook = state.books[state.activeBook];
+
+          rows.forEach((row, idx) => {
+            const desc = String(row.Uraian || row.uraian || row.Deskripsi || row.Keterangan || '').trim();
+            const rawAmount = Number(row.Nominal || row.nominal || row.Jumlah || row.Pemasukan || row.Pengeluaran || 0);
+            if (!desc || !rawAmount) return;
+
+            const rawType = String(row.Jenis || row.jenis || '').toLowerCase();
+            const isExpense = rawType.includes('keluar') || rawType.includes('expense') || Number(row.Pengeluaran || 0) > 0;
+            const dateVal = String(row.Tanggal || row.tanggal || '2026-10-03').slice(0, 10);
+
+            targetBook.transactions.push({
+              id: `imp-${Date.now()}-${idx}`,
+              date: dateVal,
+              desc,
+              type: isExpense ? 'expense' : 'income',
+              amount: Math.abs(rawAmount)
+            });
+            importedCount++;
+          });
+
+          saveBooks();
+          renderDashboard();
+          showToast(`${importedCount} baris transaksi berhasil diimpor ke ${targetBook.title}.`);
+        } catch (err) {
+          showToast('Gagal membaca file Excel/CSV.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadCSV(filename, rows) {
+      const csvContent = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMonthlyCSV() {
+      const book = state.books[state.activeBook];
+      const month = document.getElementById('filter-month').value;
+      const rows = getFilteredTransactions();
+      const csvRows = [
+        ['Buku Kas', book.title],
+        ['Filter Periode', month],
+        ['Saldo Awal', book.openingBalance],
+        [],
+        ['Tanggal', 'Uraian', 'Jenis', 'Pemasukan', 'Pengeluaran']
+      ];
+      rows.forEach(t => {
+        csvRows.push([
+          t.date,
+          t.desc,
+          t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+          t.type === 'income' ? t.amount : 0,
+          t.type === 'expense' ? t.amount : 0
+        ]);
+      });
+      downloadCSV(`Laporan_${state.activeBook}_${month}.csv`, csvRows);
+      showToast('File CSV laporan berhasil diunduh.');
+    }
+
+    function exportYearlyCSV() {
+      const csvRows = [
+        ['Rekap Tahunan 2026 - RT.005 / RW.021 Baktijaya'],
+        ['Buku Kas', 'Saldo Awal', 'Total Pemasukan', 'Total Pengeluaran', 'Saldo Akhir']
+      ];
+      Object.values(state.books).forEach(book => {
+        const inc = book.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const exp = book.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const end = Number(book.openingBalance || 0) + inc - exp;
+        csvRows.push([book.title, book.openingBalance, inc, exp, end]);
+      });
+      downloadCSV('Rekap_Tahunan_2026_RT005_RW021.csv', csvRows);
+      showToast('Rekap tahunan (.CSV) berhasil diunduh.');
+    }
+
+    function handleLetterRequest(e) {
+      e.preventDefault();
+      const nama = document.getElementById('req-nama').value.trim();
+      const jenis = document.getElementById('req-jenis').value;
+      e.target.reset();
+      showToast(`Permohonan ${jenis} atas nama ${nama} telah tercatat.`);
+    }
+
+    // Initialize
+    loadState();
+    applyLogos();
+    syncAuthUI();
+    if (state.session) renderDashboard();
+  </script>
 </body>
 </html>
