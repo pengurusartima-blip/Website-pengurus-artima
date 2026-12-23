@@ -1,505 +1,57 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>App Pengurus RT 005 / RW 021</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<style>
-body{font-family:'Segoe UI',system-ui,sans-serif}.active-nav{background:#eff6ff;color:#2563eb;font-weight:600}.active-mobile{color:#2563eb}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website Saya</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 pb-20 md:pb-0">
-
-<div id="loginPanel" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-white to-blue-100">
- <form id="loginForm" onsubmit="doLogin(event)" autocomplete="off" class="bg-white p-7 md:p-8 rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm space-y-4">
-  <div class="text-center">
-   <div class="w-20 h-20 mx-auto rounded-full bg-blue-600 text-white flex items-center justify-center text-3xl shadow">
-    <i class="fa-solid fa-landmark-dome"></i>
-   </div>
-   <h1 class="text-xl font-bold mt-4 text-slate-900">PENGURUS RT 005 / RW 021</h1>
-   <p class="text-sm text-slate-500 mt-1">Bakti Jaya, Sukmajaya, Kota Depok</p>
-   <p class="text-sm text-slate-600 mt-3">Silakan login untuk melanjutkan</p>
-  </div>
-
-  <input id="username" name="rt_user_login" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nama pengguna" class="w-full border rounded-lg p-3">
-  <input id="password" name="rt_pass_login" required type="password" autocomplete="new-password" placeholder="Password" class="w-full border rounded-lg p-3">
-  <p id="loginError" class="text-sm text-rose-600 min-h-[1.25rem]"></p>
-  <button id="loginBtn" type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg font-semibold disabled:opacity-60">Login</button>
- </form>
-</div>
-
-<div id="app" class="hidden">
- <div id="loader" class="hidden fixed inset-0 bg-white/80 z-50 flex items-center justify-center">
-  <div class="text-center">
-   <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-600 mb-2"></i>
-   <p class="text-sm text-slate-600">Menyinkronkan data...</p>
-  </div>
- </div>
-
- <div class="flex min-h-screen">
-  <aside class="hidden md:flex md:flex-col w-64 bg-white border-r p-4 fixed h-full">
-   <div class="flex items-center gap-3 px-2 mb-8">
-    <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-users-gear"></i></div>
-    <div><h1 class="font-bold">App Pengurus</h1><p class="text-xs text-slate-500">Panel Organisasi</p></div>
-   </div>
-   <nav class="space-y-1 flex-1" id="desktopNav">
-    <button type="button" onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn active-nav w-full text-left px-3 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-house w-5"></i> Beranda</button>
-    <button type="button" onclick="switchTab('anggota')" data-tab="anggota" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-user-group w-5"></i> Pengurus & Anggota</button>
-    <button type="button" onclick="switchTab('kas')" data-tab="kas" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-wallet w-5"></i> Keuangan & Kas</button>
-    <button type="button" onclick="switchTab('agenda')" data-tab="agenda" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-calendar-days w-5"></i> Agenda Kegiatan</button>
-    <button type="button" onclick="switchTab('pengumuman')" data-tab="pengumuman" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-bullhorn w-5"></i> Pengumuman</button>
-    <button type="button" onclick="switchTab('download')" data-tab="download" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-file-pdf w-5"></i> Download PDF</button>
-    <button type="button" id="logNav" onclick="switchTab('log')" data-tab="log" class="nav-btn hidden w-full text-left px-3 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-clock-rotate-left w-5"></i> Log Aktivitas</button>
-   </nav>
-  </aside>
-
-  <main class="flex-1 md:ml-64 p-4 md:p-8 max-w-6xl mx-auto w-full">
-   <header class="flex items-center justify-between mb-6 gap-3">
-    <div>
-     <h2 id="pageTitle" class="text-xl md:text-2xl font-bold">Beranda</h2>
-     <p class="text-xs text-slate-500">Data tersimpan otomatis di Google Sheets</p>
-     <p class="text-xs text-blue-700 mt-1">Login: <b id="loginName"></b></p>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">BrandSaya</a>
+      <nav>
+        <a href="#fitur">Fitur</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
     </div>
-    <div class="flex gap-2">
-     <button type="button" onclick="loadData()" class="bg-white border px-3 py-2 rounded-lg text-sm"><i class="fa-solid fa-rotate"></i></button>
-     <button type="button" onclick="doLogout()" class="bg-rose-50 text-rose-700 px-3 py-2 rounded-lg text-sm">Keluar</button>
-    </div>
-   </header>
+  </header>
 
-   <section id="tab-beranda" class="tab-content space-y-6">
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-     <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Total Anggota</p><h3 id="stat-anggota" class="text-2xl font-bold">0</h3></div>
-     <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Saldo Kas</p><h3 id="stat-saldo" class="text-xl font-bold text-emerald-600">Rp 0</h3></div>
-     <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Agenda Aktif</p><h3 id="stat-agenda" class="text-2xl font-bold text-blue-600">0</h3></div>
-     <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Pengumuman</p><h3 id="stat-pengumuman" class="text-2xl font-bold text-amber-600">0</h3></div>
-    </div>
-    <div class="grid md:grid-cols-2 gap-6">
-     <div class="bg-white p-5 rounded-xl border"><h4 class="font-bold mb-4">Agenda Terdekat</h4><div id="dash-agenda" class="space-y-3 text-sm"></div></div>
-     <div class="bg-white p-5 rounded-xl border"><h4 class="font-bold mb-4">Pengumuman Terbaru</h4><div id="dash-pengumuman" class="space-y-3 text-sm"></div></div>
-    </div>
-   </section>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Website Siap Publish ke GitHub</h1>
+        <p>Starter ringan tanpa build step yang bisa langsung di-hosting lewat GitHub Pages.</p>
+        <button id="btn-sapa" type="button">Coba Interaksi</button>
+        <p id="pesan-sapa" class="pesan" aria-live="polite"></p>
+      </div>
+    </section>
 
-   <section id="tab-anggota" class="tab-content hidden space-y-4">
-    <div class="flex justify-between gap-2">
-     <input id="search-anggota" oninput="renderAnggota()" placeholder="Cari nama atau jabatan..." class="bg-white border rounded-lg px-3 py-2 text-sm w-60">
-     <button type="button" onclick="openModal('anggota')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">+ Tambah</button>
-    </div>
-    <div class="bg-white rounded-xl border overflow-x-auto">
-     <table class="w-full text-sm text-left"><thead class="bg-slate-50"><tr><th class="p-3">Nama</th><th class="p-3">Jabatan</th><th class="p-3">No. HP</th><th class="p-3">Status</th><th class="p-3">Aksi</th></tr></thead><tbody id="table-anggota"></tbody></table>
-    </div>
-   </section>
+    <section id="fitur" class="section">
+      <div class="container grid">
+        <article class="card">
+          <h2>Cepat & Ringan</h2>
+          <p>HTML, CSS, dan JavaScript murni tanpa dependensi berat.</p>
+        </article>
+        <article class="card">
+          <h2>Responsif</h2>
+          <p>Tata letak menyesuaikan layar desktop maupun ponsel.</p>
+        </article>
+        <article class="card">
+          <h2>CI/CD Otomatis</h2>
+          <p>Setiap push ke branch <code>main</code> dapat memicu deploy.</p>
+        </article>
+      </div>
+    </section>
 
-   <section id="tab-kas" class="tab-content hidden space-y-4">
-    <div class="flex flex-wrap justify-between gap-3">
-     <div class="flex gap-3 text-sm">
-      <span class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded">Masuk: <b id="kas-masuk">Rp 0</b></span>
-      <span class="bg-rose-50 text-rose-700 px-3 py-1.5 rounded">Keluar: <b id="kas-keluar">Rp 0</b></span>
-     </div>
-     <button type="button" onclick="openModal('kas')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">+ Catat Kas</button>
-    </div>
-    <div class="bg-white rounded-xl border overflow-x-auto">
-     <table class="w-full text-sm text-left"><thead class="bg-slate-50"><tr><th class="p-3">Tanggal</th><th class="p-3">Keterangan</th><th class="p-3">Jenis</th><th class="p-3">Nominal</th><th class="p-3">Jenis Kas</th><th class="p-3">Aksi</th></tr></thead><tbody id="table-kas"></tbody></table>
-    </div>
-   </section>
-
-   <section id="tab-agenda" class="tab-content hidden space-y-4">
-    <div class="flex justify-end"><button type="button" onclick="openModal('agenda')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">+ Tambah Agenda</button></div>
-    <div id="list-agenda" class="grid md:grid-cols-2 gap-4"></div>
-   </section>
-
-   <section id="tab-pengumuman" class="tab-content hidden space-y-4">
-    <div class="flex justify-end"><button type="button" onclick="openModal('pengumuman')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">+ Buat Pengumuman</button></div>
-    <div id="list-pengumuman" class="space-y-4"></div>
-   </section>
-
-   <section id="tab-download" class="tab-content hidden space-y-5">
-    <div class="bg-white border rounded-xl p-5 space-y-3">
-     <h3 class="font-bold text-lg">Download Laporan PDF</h3>
-     <p class="text-sm text-slate-500">Unduh rekap kas berdasarkan bulan atau tahun. Setiap permintaan download dicatat.</p>
-     <div class="grid md:grid-cols-4 gap-3">
-      <label class="text-sm">Jenis Kas<select id="reportCategory" class="block w-full border rounded-lg p-2 mt-1"><option value="Kas RT Semester 1">Iuran Warga</option><option value="Kas Indomaret">Kas Indomaret</option><option value="Kas Kebersihan">Iuran Kas Sampah</option></select></label>
-      <label class="text-sm">Jenis laporan<select id="reportType" onchange="toggleMonth()" class="block w-full border rounded-lg p-2 mt-1"><option value="monthly">Bulanan</option><option value="yearly">Tahunan</option></select></label>
-      <label id="monthWrap" class="text-sm">Bulan<select id="reportMonth" class="block w-full border rounded-lg p-2 mt-1"></select></label>
-      <label class="text-sm">Tahun<input id="reportYear" type="number" min="2000" max="2100" value="2026" class="block w-full border rounded-lg p-2 mt-1"></label>
-     </div>
-     <div class="flex items-center gap-3 pt-2">
-      <button type="button" onclick="downloadReport()" class="bg-blue-600 text-white px-4 py-2.5 rounded-lg text-sm font-semibold"><i class="fa-solid fa-download mr-1"></i> Unduh PDF</button>
-      <span id="reportStatus" class="text-sm text-slate-500"></span>
-     </div>
-    </div>
-   </section>
-
-   <section id="tab-log" class="tab-content hidden space-y-4">
-    <div class="bg-white rounded-xl border overflow-x-auto">
-     <table class="w-full text-sm text-left"><thead class="bg-slate-50"><tr><th class="p-3">Waktu</th><th class="p-3">Username</th><th class="p-3">Nama</th><th class="p-3">Aktivitas</th><th class="p-3">Lokasi</th><th class="p-3">Detail</th></tr></thead><tbody id="table-log"></tbody></table>
-    </div>
-   </section>
+    <section id="kontak" class="section muted">
+      <div class="container">
+        <h2>Kontak</h2>
+        <p>Email: halo@contoh.id</p>
+      </div>
+    </section>
   </main>
- </div>
 
- <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t flex justify-around py-2 text-xs z-40" id="mobileNav">
-  <button type="button" onclick="switchTab('beranda')" data-tab="beranda" class="mob-btn active-mobile flex flex-col items-center gap-0.5"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
-  <button type="button" onclick="switchTab('anggota')" data-tab="anggota" class="mob-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-user-group"></i><span>Anggota</span></button>
-  <button type="button" onclick="switchTab('kas')" data-tab="kas" class="mob-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-wallet"></i><span>Kas</span></button>
-  <button type="button" onclick="switchTab('agenda')" data-tab="agenda" class="mob-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-calendar-days"></i><span>Agenda</span></button>
-  <button type="button" onclick="switchTab('download')" data-tab="download" class="mob-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-file-pdf"></i><span>PDF</span></button>
- </nav>
-</div>
-
-<div id="modalBackdrop" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
- <form id="modalForm" onsubmit="submitModal(event)" class="bg-white rounded-2xl shadow-xl border w-full max-w-md p-6 space-y-3">
-  <div class="flex items-center justify-between"><h3 id="modalTitle" class="font-bold text-lg">Tambah Data</h3><button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button></div>
-  <div id="modalFields" class="space-y-3 text-sm"></div>
-  <p id="modalError" class="text-sm text-rose-600"></p>
-  <div class="flex justify-end gap-2 pt-2">
-   <button type="button" onclick="closeModal()" class="border px-4 py-2 rounded-lg text-sm">Batal</button>
-   <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Simpan</button>
-  </div>
- </form>
-</div>
-
-<script>
-const API_URL = 'https://api-rt005.pengurusartima.workers.dev';
-const SHEET_MAP = { anggota: 'Anggota', kas: 'Kas', agenda: 'Agenda', pengumuman: 'Pengumuman' };
-const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-let auth = { token: '', username: '', name: '' };
-let state = { anggota: [], kas: [], agenda: [], pengumuman: [], log: [] };
-let modalType = '';
-let isLoggingIn = false;
-
-function esc(v) {
-  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-}
-function rupiah(n) {
-  return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-}
-function setLoader(show) {
-  document.getElementById('loader')?.classList.toggle('hidden', !show);
-}
-
-async function callApi(action, args = []) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, args }),
-      signal: controller.signal
-    });
-    const text = await res.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      throw new Error(`Respons server tidak valid (HTTP ${res.status}).`);
-    }
-    if (!res.ok || !json.ok) {
-      throw new Error(json.error || `Permintaan gagal (HTTP ${res.status}).`);
-    }
-    return json.data;
-  } catch (err) {
-    if (err && err.name === 'AbortError') {
-      throw new Error('Waktu tunggu server habis (timeout). Coba lagi.');
-    }
-    throw err;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function getLocationLabel() {
-  return new Promise(resolve => {
-    if (!navigator.geolocation) return resolve('Tidak dibagikan');
-    navigator.geolocation.getCurrentPosition(
-      p => resolve(`${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`),
-      () => resolve('Tidak dibagikan'),
-      { timeout: 2500, maximumAge: 60000 }
-    );
-  });
-}
-
-async function doLogin(e) {
-  e.preventDefault();
-  if (isLoggingIn) return;
-
-  const errEl = document.getElementById('loginError');
-  const btn = document.getElementById('loginBtn');
-  const userEl = document.getElementById('username');
-  const passEl = document.getElementById('password');
-  const username = userEl.value.trim();
-  const password = passEl.value;
-
-  errEl.textContent = '';
-  if (!username || !password) {
-    errEl.textContent = 'Isi nama pengguna dan password.';
-    return;
-  }
-
-  isLoggingIn = true;
-  btn.disabled = true;
-  btn.textContent = 'Memproses...';
-
-  try {
-    const loc = await getLocationLabel();
-    const data = await callApi('login', [username, password, loc]);
-    auth = { token: data.token, username: data.username, name: data.name };
-    sessionStorage.setItem('rt_auth', JSON.stringify(auth));
-    passEl.value = '';
-    showApp();
-    await loadData();
-  } catch (err) {
-    errEl.textContent = (err && err.message) ? err.message : 'Login gagal.';
-  } finally {
-    isLoggingIn = false;
-    btn.disabled = false;
-    btn.textContent = 'Login';
-  }
-}
-
-async function doLogout() {
-  try {
-    if (auth.token) await callApi('logout', [auth.token]);
-  } catch {}
-  auth = { token: '', username: '', name: '' };
-  sessionStorage.removeItem('rt_auth');
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('loginPanel').classList.remove('hidden');
-}
-
-function showApp() {
-  document.getElementById('loginPanel').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  document.getElementById('loginName').textContent = auth.name || auth.username;
-  document.getElementById('logNav').classList.toggle('hidden', auth.username !== 'admin');
-}
-
-function switchTab(tab) {
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-  document.getElementById('tab-' + tab)?.classList.remove('hidden');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active-nav', b.dataset.tab === tab));
-  document.querySelectorAll('.mob-btn').forEach(b => b.classList.toggle('active-mobile', b.dataset.tab === tab));
-  const titles = {
-    beranda: 'Beranda', anggota: 'Pengurus & Anggota', kas: 'Keuangan & Kas',
-    agenda: 'Agenda Kegiatan', pengumuman: 'Pengumuman', download: 'Download PDF', log: 'Log Aktivitas'
-  };
-  document.getElementById('pageTitle').textContent = titles[tab] || 'Beranda';
-  if (tab === 'log' && auth.username === 'admin') loadLog();
-}
-
-async function loadData() {
-  setLoader(true);
-  try {
-    const data = await callApi('getAllData', [auth.token]);
-    state.anggota = data.anggota || [];
-    state.kas = data.kas || [];
-    state.agenda = data.agenda || [];
-    state.pengumuman = data.pengumuman || [];
-    renderAll();
-  } catch (err) {
-    alert(err.message || 'Gagal memuat data.');
-    if (/sesi/i.test(err.message || '')) doLogout();
-  } finally {
-    setLoader(false);
-  }
-}
-
-async function loadLog() {
-  setLoader(true);
-  try {
-    state.log = await callApi('getActivityLog', [auth.token]) || [];
-    renderLog();
-  } catch (err) {
-    alert(err.message || 'Gagal memuat log.');
-  } finally {
-    setLoader(false);
-  }
-}
-
-function parseNominal(v) {
-  const cleaned = String(v ?? '').replace(/[^\d.-]/g, '');
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function renderAll() {
-  renderAnggota();
-  renderKas();
-  renderAgenda();
-  renderPengumuman();
-  renderBeranda();
-}
-
-function renderBeranda() {
-  const masuk = state.kas.filter(r => r.Jenis === 'Pemasukan').reduce((a, b) => a + parseNominal(b.Nominal), 0);
-  const keluar = state.kas.filter(r => r.Jenis === 'Pengeluaran').reduce((a, b) => a + parseNominal(b.Nominal), 0);
-  document.getElementById('stat-anggota').textContent = state.anggota.length;
-  document.getElementById('stat-saldo').textContent = rupiah(masuk - keluar);
-  document.getElementById('stat-agenda').textContent = state.agenda.filter(a => String(a.Status).toLowerCase() !== 'selesai').length;
-  document.getElementById('stat-pengumuman').textContent = state.pengumuman.length;
-
-  document.getElementById('dash-agenda').innerHTML = state.agenda.slice(0, 4).map(a =>
-    `<div class="border-b pb-2"><b>${esc(a.Judul)}</b><div class="text-xs text-slate-500">${esc(a.Tanggal)} · ${esc(a.Lokasi)}</div></div>`
-  ).join('') || '<p class="text-slate-400">Belum ada agenda.</p>';
-
-  document.getElementById('dash-pengumuman').innerHTML = state.pengumuman.slice(0, 4).map(p =>
-    `<div class="border-b pb-2"><b>${esc(p.Judul)}</b><div class="text-xs text-slate-500">${esc(p.Tanggal)}</div><p class="mt-1">${esc(p.Isi)}</p></div>`
-  ).join('') || '<p class="text-slate-400">Belum ada pengumuman.</p>';
-}
-
-function renderAnggota() {
-  const q = (document.getElementById('search-anggota')?.value || '').toLowerCase();
-  const rows = state.anggota.filter(r => `${r.Nama || ''} ${r.Jabatan || ''}`.toLowerCase().includes(q));
-  document.getElementById('table-anggota').innerHTML = rows.map(r => `
-    <tr class="border-t">
-      <td class="p-3">${esc(r.Nama)}</td><td class="p-3">${esc(r.Jabatan)}</td>
-      <td class="p-3">${esc(r.NoHP)}</td><td class="p-3">${esc(r.Status)}</td>
-      <td class="p-3"><button type="button" onclick="deleteRow('anggota','${esc(r.ID)}')" class="text-rose-600 text-xs">Hapus</button></td>
-    </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Kosong</td></tr>';
-}
-
-function renderKas() {
-  const masuk = state.kas.filter(r => r.Jenis === 'Pemasukan').reduce((a, b) => a + parseNominal(b.Nominal), 0);
-  const keluar = state.kas.filter(r => r.Jenis === 'Pengeluaran').reduce((a, b) => a + parseNominal(b.Nominal), 0);
-  document.getElementById('kas-masuk').textContent = rupiah(masuk);
-  document.getElementById('kas-keluar').textContent = rupiah(keluar);
-  document.getElementById('table-kas').innerHTML = state.kas.map(r => `
-    <tr class="border-t">
-      <td class="p-3">${esc(r.Tanggal)}</td><td class="p-3">${esc(r.Keterangan)}</td>
-      <td class="p-3">${esc(r.Jenis)}</td><td class="p-3">${rupiah(parseNominal(r.Nominal))}</td>
-      <td class="p-3">${esc(r.KategoriKas || r.Sumber || '-')}</td>
-      <td class="p-3"><button type="button" onclick="deleteRow('kas','${esc(r.ID)}')" class="text-rose-600 text-xs">Hapus</button></td>
-    </tr>`).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Kosong</td></tr>';
-}
-
-function renderAgenda() {
-  document.getElementById('list-agenda').innerHTML = state.agenda.map(a => `
-    <div class="bg-white border rounded-xl p-4 flex justify-between gap-3">
-      <div><b>${esc(a.Judul)}</b><p class="text-xs text-slate-500 mt-1">${esc(a.Tanggal)} · ${esc(a.Lokasi)}</p><span class="inline-block mt-2 text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded">${esc(a.Status)}</span></div>
-      <button type="button" onclick="deleteRow('agenda','${esc(a.ID)}')" class="text-rose-600 text-xs h-fit">Hapus</button>
-    </div>`).join('') || '<p class="text-slate-400">Belum ada agenda.</p>';
-}
-
-function renderPengumuman() {
-  document.getElementById('list-pengumuman').innerHTML = state.pengumuman.map(p => `
-    <div class="bg-white border rounded-xl p-4 flex justify-between gap-3">
-      <div><b>${esc(p.Judul)}</b><p class="text-xs text-slate-500">${esc(p.Tanggal)}</p><p class="text-sm mt-2">${esc(p.Isi)}</p></div>
-      <button type="button" onclick="deleteRow('pengumuman','${esc(p.ID)}')" class="text-rose-600 text-xs h-fit">Hapus</button>
-    </div>`).join('') || '<p class="text-slate-400">Belum ada pengumuman.</p>';
-}
-
-function renderLog() {
-  document.getElementById('table-log').innerHTML = state.log.map(l => `
-    <tr class="border-t">
-      <td class="p-3">${esc(l.Waktu)}</td><td class="p-3">${esc(l.Username)}</td>
-      <td class="p-3">${esc(l.Nama)}</td><td class="p-3">${esc(l.Aktivitas)}</td>
-      <td class="p-3">${esc(l.Lokasi)}</td><td class="p-3">${esc(l.Detail)}</td>
-    </tr>`).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Kosong</td></tr>';
-}
-
-function openModal(type) {
-  modalType = type;
-  document.getElementById('modalError').textContent = '';
-  const fields = document.getElementById('modalFields');
-  const today = new Date().toISOString().slice(0, 10);
-  if (type === 'anggota') {
-    document.getElementById('modalTitle').textContent = 'Tambah Pengurus / Anggota';
-    fields.innerHTML = `<input name="Nama" required placeholder="Nama" class="w-full border rounded-lg p-2.5"><input name="Jabatan" required placeholder="Jabatan" class="w-full border rounded-lg p-2.5"><input name="NoHP" placeholder="No. HP" class="w-full border rounded-lg p-2.5"><select name="Status" class="w-full border rounded-lg p-2.5"><option>Aktif</option><option>Nonaktif</option></select>`;
-  } else if (type === 'kas') {
-    document.getElementById('modalTitle').textContent = 'Catat Kas';
-    fields.innerHTML = `<select name="KategoriKas" class="w-full border rounded-lg p-2.5"><option value="Kas RT Semester 1">Kas RT Semester 1</option><option value="Kas Indomaret">Kas Indomaret</option><option value="Kas Kebersihan">Kas Kebersihan</option></select><input name="Tanggal" type="date" value="${today}" required class="w-full border rounded-lg p-2.5"><input name="Keterangan" required placeholder="Keterangan" class="w-full border rounded-lg p-2.5"><select name="Jenis" class="w-full border rounded-lg p-2.5"><option>Pemasukan</option><option>Pengeluaran</option></select><input name="Nominal" type="number" min="1" required placeholder="Nominal" class="w-full border rounded-lg p-2.5">`;
-  } else if (type === 'agenda') {
-    document.getElementById('modalTitle').textContent = 'Tambah Agenda';
-    fields.innerHTML = `<input name="Judul" required placeholder="Judul" class="w-full border rounded-lg p-2.5"><input name="Tanggal" type="date" value="${today}" required class="w-full border rounded-lg p-2.5"><input name="Lokasi" required placeholder="Lokasi" class="w-full border rounded-lg p-2.5"><select name="Status" class="w-full border rounded-lg p-2.5"><option>Terjadwal</option><option>Berjalan</option><option>Selesai</option></select>`;
-  } else {
-    document.getElementById('modalTitle').textContent = 'Buat Pengumuman';
-    fields.innerHTML = `<input name="Judul" required placeholder="Judul" class="w-full border rounded-lg p-2.5"><input name="Tanggal" type="date" value="${today}" required class="w-full border rounded-lg p-2.5"><textarea name="Isi" rows="4" required placeholder="Isi pengumuman" class="w-full border rounded-lg p-2.5"></textarea>`;
-  }
-  document.getElementById('modalBackdrop').classList.remove('hidden');
-}
-
-function closeModal() {
-  document.getElementById('modalBackdrop').classList.add('hidden');
-  document.getElementById('modalForm').reset();
-}
-
-async function submitModal(e) {
-  e.preventDefault();
-  const errEl = document.getElementById('modalError');
-  errEl.textContent = '';
-  const obj = Object.fromEntries(new FormData(e.target).entries());
-  setLoader(true);
-  try {
-    await callApi('addData', [SHEET_MAP[modalType], obj, auth.token]);
-    closeModal();
-    await loadData();
-  } catch (err) {
-    errEl.textContent = err.message || 'Gagal menyimpan.';
-  } finally {
-    setLoader(false);
-  }
-}
-
-async function deleteRow(type, id) {
-  if (!confirm('Hapus data ini?')) return;
-  setLoader(true);
-  try {
-    await callApi('deleteData', [SHEET_MAP[type], id, auth.token]);
-    await loadData();
-  } catch (err) {
-    alert(err.message || 'Gagal menghapus.');
-  } finally {
-    setLoader(false);
-  }
-}
-
-function toggleMonth() {
-  const isMonthly = document.getElementById('reportType').value === 'monthly';
-  document.getElementById('monthWrap').classList.toggle('hidden', !isMonthly);
-}
-
-async function downloadReport() {
-  const statusEl = document.getElementById('reportStatus');
-  statusEl.textContent = 'Menyiapkan PDF...';
-  try {
-    const category = document.getElementById('reportCategory').value;
-    const period = document.getElementById('reportType').value;
-    const month = Number(document.getElementById('reportMonth').value);
-    const year = Number(document.getElementById('reportYear').value);
-    const loc = await getLocationLabel();
-    const file = await callApi('getReportFile', [auth.token, period, year, month, category, loc]);
-    const bin = atob(file.base64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: file.mime || 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name || 'laporan.pdf';
-    a.click();
-    URL.revokeObjectURL(url);
-    statusEl.textContent = 'Berhasil diunduh.';
-  } catch (err) {
-    statusEl.textContent = err.message || 'Gagal mengunduh PDF.';
-  }
-}
-
-(function init() {
-  const sel = document.getElementById('reportMonth');
-  sel.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
-  sel.value = String(new Date().getMonth() + 1);
-  document.getElementById('reportYear').value = String(new Date().getFullYear());
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('rt_auth') || 'null');
-    if (saved && saved.token) {
-      auth = saved;
-      showApp();
-      loadData();
-    }
-  } catch {}
-})();
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
