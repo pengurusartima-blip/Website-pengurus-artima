@@ -5,8 +5,8 @@
  * Ganti password contoh di USERS sebelum digunakan.
  **********************************************************/
 const CONFIG = {
-  SPREADSHEET_ID: '1ifKxNleHzqgkrVH-3bsfYOImpivEDSbOWdTbmHo-XDo', // Spreadsheet tujuan dan database aplikasi
-  SOURCE_REPORT_ID: '1ifKxNleHzqgkrVH-3bsfYOImpivEDSbOWdTbmHo-XDo', // Spreadsheet sumber 3 jenis laporan kas
+  SPREADSHEET_ID: '',       // opsional: isi jika ingin memakai Spreadsheet tertentu
+  SOURCE_REPORT_ID: '',     // opsional: ID Google Sheets laporan asli untuk PDF
   APP_NAME: 'App Pengurus',
   SESSION_SECONDS: 21600,
   TIMEZONE: 'Asia/Jakarta'
